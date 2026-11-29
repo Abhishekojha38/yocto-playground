@@ -28,6 +28,11 @@ changing the platform.
   (`IMAGE_ROOTFS_EXTRA_SPACE`). Edit here to add/remove installed packages or
   change image features; keep BitBake override syntax (`:append`,
   `:append:playground-arm64`).
+- **`recipes-core/images/playground-raspberrypi4-64-image.bb`**:
+  This is the Raspberry Pi 4 image and requires `playground-image.bb`.
+  `COMPATIBLE_MACHINE` limits it to `playground-raspberrypi4-64`.
+  It adds `wic.bz2` and `wic.bmap` outputs for flashing an SD card.
+  Put Pi-only image changes here.
 - **`recipes-core/packagegroups/packagegroup-playground-base.bb`** — base tools
   group (`inherit packagegroup`). `RDEPENDS:${PN}` = coreutils, devmem2, ethtool,
   gdb, git, htop, lsof, net-tools, pciutils, strace, usbutils, vim. Appends
@@ -47,8 +52,15 @@ changing the platform.
 - **`conf/machine/playground-arm.conf`** — same pattern over `qemuarm.conf`,
   `defconfig-arm`.
 - **`conf/machine/playground-x86.conf`** — same pattern over `qemux86-64.conf`,
-  `defconfig-x86`. When editing machine configs, mirror the include +
+  `defconfig-x86`. When editing QEMU machine configs, mirror the include +
   `PREFERRED_PROVIDER` + `KBUILD_DEFCONFIG` + `MACHINEOVERRIDES` structure.
+- **`conf/machine/playground-raspberrypi4-64.conf`**:
+  This machine requires `raspberrypi4-64.conf` from `meta-raspberrypi`.
+  It adds `raspberrypi4-64` to `MACHINEOVERRIDES`.
+  It does not use `playground-common.conf` or select `linux-playground`.
+  The default kernel provider in `meta-raspberrypi` is `linux-raspberrypi`.
+  The config removes the rpidistro BCM43455 and BCM43456 Wi-Fi firmware.
+  It recommends `linux-firmware-bcm43455` instead.
 - **`recipes-kernel/linux/linux-playground.inc`** — shared kernel logic:
   `inherit kernel`, native build DEPENDS (xz, bc, openssl, util-linux, gmp,
   libmpc, elfutils per ARCH), aarch64 toolchain tweaks. Put version-independent

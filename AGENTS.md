@@ -27,11 +27,16 @@ instructions to make correct, minimal, and buildable changes.
     PCI device).
   - `sources/meta-ollama`, `sources/meta-llama-cpp`, `sources/meta-ollama-cpp` —
     AI/LLM recipe layers.
+  - `sources/meta-raspberrypi`: upstream Raspberry Pi BSP layer.
 - **Distro:** `playground-mini` (systemd, usrmerge, wayland; see
   `sources/meta-playground/meta-playground-os/conf/distro/playground-mini.conf`).
 - **Machines:** `playground-arm64` (default), `playground-arm`, `playground-x86`
   (QEMU-based, defined in `meta-playground-bsp/conf/machine/`).
+  `playground-raspberrypi4-64` targets Raspberry Pi 4 hardware, not QEMU.
+  Its config is in the same directory.
 - **Default image:** `playground-image` (extends `core-image-minimal`).
+- **Raspberry Pi 4 image:** `playground-raspberrypi4-64-image`.
+  It extends `playground-image`.
 - **Emulation:** QEMU via `runqemu`.
 
 ## meta-playground Recipes & Metadata Reference
@@ -87,15 +92,22 @@ runs `bitbake`.
   runqemu playground-arm64 nographic slirp
   # or: runqemu playground-x86 nographic slirp
   ```
+- **Build the Raspberry Pi 4 image:**
+  Set these values in `build.conf`, then run `cqfd run`:
+  ```bash
+  MACHINE=playground-raspberrypi4-64
+  IMAGE=playground-raspberrypi4-64-image
+  ```
 
 Build output lands in `build-${MACHINE}/` (e.g. `build-playground-arm64/`).
 Default QEMU credentials: user `root`, password `root`.
 
 ## Rules & Boundaries
 
-- **Do not edit submodule contents** under `sources/poky` or
-  `sources/meta-openembedded`. These are upstream mirrors; make customizations in
-  `meta-playground` layers via `.bbappend` files or new recipes instead.
+- **Do not edit submodule contents** under `sources/poky`,
+  `sources/meta-openembedded`, or `sources/meta-raspberrypi`.
+  These are upstream mirrors.
+  Customize them in `meta-playground` with `.bbappend` files or new recipes.
 - **Keep all layers on the same Yocto release branch** (Walnascar). Do not bump a
   single submodule to a different release.
 - **Prefer layered customization:** add machine/distro/image changes to the
@@ -148,6 +160,18 @@ change:
 5. For a broad or release change, repeat the build for the other supported
    machines (`playground-x86`, `playground-arm`) by updating `MACHINE` in
    `build.conf`.
+6. **Boot-test Raspberry Pi changes on a Raspberry Pi 4**, not in QEMU.
+   Build the Pi image as described above.
+   Find the `.wic.bz2` and `.wic.bmap` files in the step 3 directory.
+   Run the command below from that directory to flash the SD card.
+   Replace `/dev/sdX` with the SD card device.
+   Check the device name first, because this command overwrites it.
+   ```bash
+   IMG=playground-raspberrypi4-64-image-playground-raspberrypi4-64
+   sudo bmaptool copy "${IMG}.rootfs.wic.bz2" /dev/sdX
+   ```
+   Boot the Pi, log in as `root` / `root`, and verify the change.
 
 Only consider a change complete once the relevant target builds cleanly and, for
-runtime changes, boots and behaves as expected in QEMU.
+runtime changes, boots and behaves as expected in QEMU or, for Pi changes, on a
+Raspberry Pi 4.
