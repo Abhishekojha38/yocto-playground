@@ -30,14 +30,14 @@ instructions to make correct, minimal, and buildable changes.
   - `sources/meta-raspberrypi`: upstream Raspberry Pi BSP layer.
 - **Distro:** `playground-mini` (systemd, usrmerge, wayland; see
   `sources/meta-playground/meta-playground-os/conf/distro/playground-mini.conf`).
-- **Machines:** `playground-arm64` (default), `playground-arm`, `playground-x86`
-  (QEMU-based, defined in `meta-playground-bsp/conf/machine/`).
-  `playground-raspberrypi4-64` targets Raspberry Pi 4 hardware, not QEMU.
-  Its config is in the same directory.
-- **Default image:** `playground-image` (extends `core-image-minimal`).
-- **Raspberry Pi 4 image:** `playground-raspberrypi4-64-image`.
-  It extends `playground-image`.
-- **Emulation:** QEMU via `runqemu`.
+- **Default machine:** `playground-raspberrypi4-64`.
+  It targets Raspberry Pi 4 hardware, not QEMU.
+- **QEMU machines:** `playground-arm64`, `playground-arm`, `playground-x86`.
+- **Machine configs:** all are in `meta-playground-bsp/conf/machine/`.
+- **Default image:** `playground-raspberrypi4-64-image`.
+  It extends `playground-image` and only supports the default machine.
+- **QEMU image:** `playground-image` (extends `core-image-minimal`).
+- **Emulation:** QEMU via `runqemu`, for the QEMU machines only.
 
 ## meta-playground Recipes & Metadata Reference
 
@@ -66,11 +66,21 @@ runs `bitbake`.
   ```bash
   cqfd init
   ```
+- **Select the build target:**
+  `build.conf` selects the Raspberry Pi 4 machine and image by default.
+  Before any QEMU arm64 build, set these values in `build.conf`:
+  ```bash
+  MACHINE=playground-arm64
+  IMAGE=playground-image
+  ```
+  For another QEMU machine, change `MACHINE` and keep the same `IMAGE`.
+  Passing a target to `bitbake` does not change `MACHINE`.
+  Do not commit temporary changes to `build.conf`.
 - **Build the default image (uses `build.conf` + `build.sh`):**
   ```bash
   cqfd run
   ```
-- **Run an arbitrary build command inside the container:**
+- **Run an arbitrary build command inside the container (QEMU example):**
   ```bash
   cqfd run ./build.sh -- bitbake playground-image
   ```
@@ -79,7 +89,7 @@ runs `bitbake`.
   export CQFD_SHELL=/bin/bash
   cqfd shell
   ```
-- **Build the SDK / toolchain installer:**
+- **Build the SDK / toolchain installer (QEMU example):**
   ```bash
   cqfd run ./build.sh -- bitbake playground-image -c populate_sdk
   ```
@@ -87,20 +97,20 @@ runs `bitbake`.
   ```bash
   source sources/poky/oe-init-build-env
   ```
-- **Boot the image in QEMU (nographic):**
+- **Boot a QEMU image (nographic):**
   ```bash
   runqemu playground-arm64 nographic slirp
   # or: runqemu playground-x86 nographic slirp
   ```
 - **Build the Raspberry Pi 4 image:**
-  Set these values in `build.conf`, then run `cqfd run`:
+  Check that `build.conf` has these default values, then run `cqfd run`:
   ```bash
   MACHINE=playground-raspberrypi4-64
   IMAGE=playground-raspberrypi4-64-image
   ```
 
 Build output lands in `build-${MACHINE}/` (e.g. `build-playground-arm64/`).
-Default QEMU credentials: user `root`, password `root`.
+Default credentials: user `root`, password `root`.
 
 ## Rules & Boundaries
 
@@ -133,7 +143,10 @@ change:
    ```bash
    cqfd run ./build.sh -- bitbake-layers show-layers
    ```
-2. **Build the affected target** (or the full image for broad changes):
+2. **Build the affected target** (or the full image for broad changes).
+   First, select the machine and image in `build.conf`.
+   For Raspberry Pi 4, run `cqfd run` with the default values.
+   For QEMU, select a QEMU machine and `playground-image`, then run:
    ```bash
    cqfd run ./build.sh -- bitbake playground-image
    ```
@@ -142,7 +155,8 @@ change:
    `-c do_rootfs` to narrow scope.
 3. **Confirm the build completes** with no errors and that the image appears
    under `build-${MACHINE}/tmp/deploy/images/${MACHINE}/`.
-4. **Boot-test in QEMU** for image/kernel/BSP changes:
+4. **Boot-test in QEMU** for QEMU image/kernel/BSP changes.
+   Build `playground-image` for `playground-arm64` first, then run:
    ```bash
    source sources/poky/oe-init-build-env build-playground-arm64
    runqemu playground-arm64 nographic slirp
@@ -157,9 +171,10 @@ change:
    ```
    Then confirm the driver bound and the interface came up (e.g. `dmesg | grep
    -i pcie_nic`, `lspci`, `ip link`).
-5. For a broad or release change, repeat the build for the other supported
-   machines (`playground-x86`, `playground-arm`) by updating `MACHINE` in
-   `build.conf`.
+5. For a broad or release change, build for every supported machine.
+   For each build, update `MACHINE` and `IMAGE` in `build.conf`.
+   Use `playground-image` for all QEMU machines.
+   Use `playground-raspberrypi4-64-image` for Raspberry Pi 4.
 6. **Boot-test Raspberry Pi changes on a Raspberry Pi 4**, not in QEMU.
    Build the Pi image as described above.
    Find the `.wic.bz2` and `.wic.bmap` files in the step 3 directory.

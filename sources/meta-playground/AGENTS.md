@@ -17,8 +17,10 @@ changing the platform.
   init manager; enables `dbg-pkgs ssh-server-openssh package-management`; sets
   `IMAGE_FSTYPES = "tar.bz2 ext4"`. Edit here for distro-wide features/init/image
   format changes.
-- **`recipes-core/images/playground-image.bb`** — the default image, `require`s
-  `core-image-minimal.bb`. Adds SSH (dropbear), debug/profile tools, and packages
+- **`recipes-core/images/playground-image.bb`**:
+  This is the QEMU image and the base for the Raspberry Pi 4 image.
+  It requires `core-image-minimal.bb`.
+  Adds SSH (dropbear), debug/profile tools, and packages
   via `IMAGE_INSTALL:append` (curl, ca-certificates, vim, htop, ncurses, procps,
   iproute2, iptables, iperf3, strace, lsof, wget). `ollama` is added only for
   `playground-arm64`. Pulls in `packagegroup-base`,
@@ -29,7 +31,7 @@ changing the platform.
   change image features; keep BitBake override syntax (`:append`,
   `:append:playground-arm64`).
 - **`recipes-core/images/playground-raspberrypi4-64-image.bb`**:
-  This is the Raspberry Pi 4 image and requires `playground-image.bb`.
+  This is the **default** image and requires `playground-image.bb`.
   `COMPATIBLE_MACHINE` limits it to `playground-raspberrypi4-64`.
   It adds `wic.bz2` and `wic.bmap` outputs for flashing an SD card.
   Put Pi-only image changes here.
@@ -48,13 +50,14 @@ changing the platform.
 - **`conf/machine/playground-arm64.conf`** — includes `qemuarm64.conf` +
   `playground-common.conf`; sets `PREFERRED_PROVIDER_virtual/kernel =
   "linux-playground"`, `KBUILD_DEFCONFIG = "defconfig-arm64"`, and
-  `MACHINEOVERRIDES`. This is the **default** `MACHINE`.
+  `MACHINEOVERRIDES`.
 - **`conf/machine/playground-arm.conf`** — same pattern over `qemuarm.conf`,
   `defconfig-arm`.
 - **`conf/machine/playground-x86.conf`** — same pattern over `qemux86-64.conf`,
   `defconfig-x86`. When editing QEMU machine configs, mirror the include +
   `PREFERRED_PROVIDER` + `KBUILD_DEFCONFIG` + `MACHINEOVERRIDES` structure.
 - **`conf/machine/playground-raspberrypi4-64.conf`**:
+  This is the **default** `MACHINE`.
   This machine requires `raspberrypi4-64.conf` from `meta-raspberrypi`.
   It adds `raspberrypi4-64` to `MACHINEOVERRIDES`.
   It does not use `playground-common.conf` or select `linux-playground`.
