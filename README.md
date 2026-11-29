@@ -166,6 +166,61 @@ runqemu playground-arm64 nographic slirp
 
 ---
 
+## 🍓 Raspberry Pi 4
+
+The `playground-raspberrypi4-64` machine runs on a Raspberry Pi 4, not in QEMU.
+It uses the 64-bit Raspberry Pi 4 support from the `meta-raspberrypi` layer.
+
+### 1️⃣ Configure the build
+
+`build.conf` selects the Raspberry Pi 4 image by default:
+
+```bash
+MACHINE=playground-raspberrypi4-64
+DISTRO=playground-mini
+IMAGE=playground-raspberrypi4-64-image
+```
+
+> To build for QEMU on arm64 instead, change these values in `build.conf`:
+> `MACHINE=playground-arm64` and `IMAGE=playground-image`.
+
+### 2️⃣ Build the image
+
+Complete the setup instructions above, then run:
+
+```bash
+cqfd init
+cqfd run
+```
+
+Run `cqfd init` once per host, and again if `.cqfd/docker/` changes.
+
+### 3️⃣ Flash the SD card
+
+Install `bmaptool` on the host and insert the SD card.
+Run `lsblk` to find the SD card device.
+Replace `/dev/sdX` below with the whole device, not a partition.
+Unmount any mounted SD card partitions before flashing.
+
+> ⚠️ This erases the selected device, so check its name carefully.
+
+```bash
+cd build-playground-raspberrypi4-64/tmp/deploy/images/playground-raspberrypi4-64
+IMG=playground-raspberrypi4-64-image-playground-raspberrypi4-64
+sudo bmaptool copy "${IMG}.rootfs.wic.bz2" /dev/sdX
+```
+
+`bmaptool` automatically uses the matching `.wic.bmap` file in this directory.
+
+### 4️⃣ Boot the Raspberry Pi
+
+Insert the SD card into the Raspberry Pi 4 and power it on.
+Log in with user `root` and password `root`.
+
+> These credentials are for development only.
+
+---
+
 ## 🧩 Test custom QEMU PCI Device
 
 A custom PCI device named **minimal-pcie-nic** has been added for experimenting
