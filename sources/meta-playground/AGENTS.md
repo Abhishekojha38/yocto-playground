@@ -7,14 +7,14 @@ testing workflow. Edit files in this layer (not the upstream submodules) when
 changing the platform.
 
 `meta-playground` is split into two layers. Both are `LAYERSERIES_COMPAT` with
-`walnascar`, depend on `core`, and have `BBFILE_PRIORITY` `10`.
+`wrynose`, depend on `core`, and have `BBFILE_PRIORITY` `10`.
 
 ## `meta-playground-os` (distro, image, packagegroups)
 
 - **`conf/distro/playground-mini.conf`** — the `playground-mini` distro. Includes
   `poky.conf`; sets `DISTRO_VERSION = "1.0"`; adds `DISTRO_FEATURES` (wifi,
   bluetooth, systemd, wayland, pam, opengl, usrmerge); selects **systemd** as the
-  init manager; enables `dbg-pkgs ssh-server-openssh package-management`; sets
+  init manager via `INIT_MANAGER` (Wrynose `poky.conf` defaults to sysvinit); enables `dbg-pkgs ssh-server-openssh package-management`; sets
   `IMAGE_FSTYPES = "tar.bz2 ext4"`. Edit here for distro-wide features/init/image
   format changes.
 - **`recipes-core/images/playground-image.bb`**:
@@ -23,7 +23,7 @@ changing the platform.
   Adds SSH (dropbear), debug/profile tools, and packages
   via `IMAGE_INSTALL:append` (curl, ca-certificates, vim, htop, ncurses, procps,
   iproute2, iptables, iperf3, strace, lsof, wget). `ollama` is added only for
-  `playground-arm64`. Pulls in `packagegroup-base`,
+  `playground-arm64`, and only when `meta-ollama` is in `BBFILE_COLLECTIONS`. Pulls in `packagegroup-base`,
   `packagegroup-playground-base`, `packagegroup-playground-graphics`. Sets an
   empty/known **root password** via `inherit extrausers` + `EXTRA_USERS_PARAMS`
   (login `root`/`root`) and reserves ~5 GB rootfs extra space for models
@@ -68,13 +68,16 @@ changing the platform.
   `inherit kernel`, native build DEPENDS (xz, bc, openssl, util-linux, gmp,
   libmpc, elfutils per ARCH), aarch64 toolchain tweaks. Put version-independent
   kernel settings here.
-- **`recipes-kernel/linux/linux-playground_6.12.bb`** — mainline kernel `6.12.56`
+- **`recipes-kernel/linux/linux-playground_6.12.bb`** — mainline kernel `6.12.123`
   from kernel.org `linux-6.12.y` (`SRCREV = "v${PV}"`). `require`s the `.inc`,
   `PROVIDES += "virtual/kernel"`, sets `COMPATIBLE_MACHINE` per playground
   machine, and selects the per-machine defconfig via `SRC_URI:append:<machine>`.
   `do_configure:prepend` copies `${KBUILD_DEFCONFIG}` to `defconfig`;
   `do_compile:append` builds `scripts_gdb` when `CONFIG_GDB_SCRIPTS=y`. To bump
   the kernel, update `PV`/branch and adjust defconfigs.
+  It sets `S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"`.
+  On Wrynose, `kernel.bbclass` sets `S` to `STAGING_KERNEL_DIR`.
+  Without this line, nothing moves the git checkout there.
 - **`recipes-kernel/linux/linux-playground/defconfig-{arm,arm64,x86}`** —
   per-machine kernel configs consumed by the recipe above. Edit these to
   enable/disable kernel options for a machine.

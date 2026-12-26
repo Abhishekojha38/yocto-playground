@@ -2,7 +2,7 @@
 
 This document instructs AI coding agents working in the `yocto-playground`
 repository. It is a sandbox for learning, experimenting, and performing R&D with
-the Yocto Project, targeting the **Walnascar** Yocto release. Follow these
+the Yocto Project, targeting the **Wrynose** (6.0) Yocto release. Follow these
 instructions to make correct, minimal, and buildable changes.
 
 > **Also read `~/.agents/AGENTS.md`.** The rules and conventions defined in that
@@ -12,7 +12,7 @@ instructions to make correct, minimal, and buildable changes.
 
 ## Tech Stack & Ecosystem
 
-- **Build system:** Yocto Project / OpenEmbedded (`bitbake`), Walnascar release.
+- **Build system:** Yocto Project / OpenEmbedded (`bitbake`), Wrynose (6.0) release.
 - **Metadata:** BitBake recipes (`.bb`, `.bbappend`), classes (`.bbclass`), and
   configuration (`.conf`) files. Recipe/config language is BitBake + shell +
   Python.
@@ -20,13 +20,22 @@ instructions to make correct, minimal, and buildable changes.
   runs the build inside a Docker container defined in `.cqfd/docker/Dockerfile`
   (Ubuntu 22.04 base). Configuration lives in `.cqfdrc`.
 - **Layers** are managed as Git submodules under `sources/` (see `.gitmodules`):
-  - `sources/poky` — core Poky metadata and `oe-init-build-env`.
+  - `sources/openembedded-core`: OE-Core metadata and `oe-init-build-env`.
+    Wrynose has no `poky` repository, so OE-Core, BitBake and meta-yocto
+    are separate submodules.
+  - `sources/bitbake`: BitBake (branch `2.18`), found by
+    `oe-init-build-env` as a sibling of `openembedded-core`.
+  - `sources/meta-yocto`: provides `meta-poky` (`poky.conf`, used by our
+    distro).
   - `sources/meta-openembedded` — `meta-oe`, `meta-python`, etc.
   - `sources/meta-playground` — custom layers: `meta-playground-os` (distro,
     images, packagegroups) and `meta-playground-bsp` (machines, kernel, custom
     PCI device).
   - `sources/meta-ollama`, `sources/meta-llama-cpp`, `sources/meta-ollama-cpp` —
     AI/LLM recipe layers.
+    `meta-ollama` and `meta-llama-cpp` are not Wrynose compatible yet.
+    They are commented out in `layers.conf`.
+    The image installs `ollama` only when `meta-ollama` is enabled.
   - `sources/meta-raspberrypi`: upstream Raspberry Pi BSP layer.
 - **Distro:** `playground-mini` (systemd, usrmerge, wayland; see
   `sources/meta-playground/meta-playground-os/conf/distro/playground-mini.conf`).
@@ -95,7 +104,7 @@ runs `bitbake`.
   ```
 - **Source the environment manually (outside cqfd, for `runqemu`/inspection):**
   ```bash
-  source sources/poky/oe-init-build-env
+  source sources/openembedded-core/oe-init-build-env
   ```
 - **Boot a QEMU image (nographic):**
   ```bash
@@ -114,11 +123,12 @@ Default credentials: user `root`, password `root`.
 
 ## Rules & Boundaries
 
-- **Do not edit submodule contents** under `sources/poky`,
-  `sources/meta-openembedded`, or `sources/meta-raspberrypi`.
+- **Do not edit submodule contents** under `sources/openembedded-core`,
+  `sources/bitbake`, `sources/meta-yocto`, `sources/meta-openembedded`, or
+  `sources/meta-raspberrypi`.
   These are upstream mirrors.
   Customize them in `meta-playground` with `.bbappend` files or new recipes.
-- **Keep all layers on the same Yocto release branch** (Walnascar). Do not bump a
+- **Keep all layers on the same Yocto release branch** (Wrynose). Do not bump a
   single submodule to a different release.
 - **Prefer layered customization:** add machine/distro/image changes to the
   appropriate file under `sources/meta-playground/`, not to generated
@@ -158,7 +168,7 @@ change:
 4. **Boot-test in QEMU** for QEMU image/kernel/BSP changes.
    Build `playground-image` for `playground-arm64` first, then run:
    ```bash
-   source sources/poky/oe-init-build-env build-playground-arm64
+   source sources/openembedded-core/oe-init-build-env build-playground-arm64
    runqemu playground-arm64 nographic slirp
    ```
    Log in as `root` / `root` and verify the changed functionality (installed

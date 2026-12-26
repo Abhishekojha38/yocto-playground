@@ -2,7 +2,7 @@
 
 A sandbox environment for learning, experimenting, and performing R&D with the
 Yocto Project.
-This build is uisng **Walnascar** yocto release. Here is the detail about the
+This build is using the **Wrynose** (6.0) Yocto release. Here is the detail about the
 yocto release https://wiki.yoctoproject.org/wiki/Releases
 
 ---
@@ -147,7 +147,7 @@ Project’s emulator.
 Setting Up the Environment.
 
 ```bash
-source sources/poky/oe-init-build-env
+source sources/openembedded-core/oe-init-build-env
 ```
 
 Launch QEMU x86 in nographic mode.
