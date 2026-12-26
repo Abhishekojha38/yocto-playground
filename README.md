@@ -173,7 +173,8 @@ It uses the 64-bit Raspberry Pi 4 support from the `meta-raspberrypi` layer.
 
 ### 1️⃣ Configure the build
 
-`build.conf` selects the Raspberry Pi 4 image by default:
+`build.conf` selects QEMU arm64 by default.
+To build for Raspberry Pi 4, set these values in `build.conf`:
 
 ```bash
 MACHINE=playground-raspberrypi4-64
@@ -181,7 +182,7 @@ DISTRO=playground-mini
 IMAGE=playground-raspberrypi4-64-image
 ```
 
-> To build for QEMU on arm64 instead, change these values in `build.conf`:
+> To go back to QEMU on arm64, restore these values in `build.conf`:
 > `MACHINE=playground-arm64` and `IMAGE=playground-image`.
 
 ### 2️⃣ Build the image

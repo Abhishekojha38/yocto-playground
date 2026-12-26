@@ -39,13 +39,15 @@ instructions to make correct, minimal, and buildable changes.
   - `sources/meta-raspberrypi`: upstream Raspberry Pi BSP layer.
 - **Distro:** `playground-mini` (systemd, usrmerge, wayland; see
   `sources/meta-playground/meta-playground-os/conf/distro/playground-mini.conf`).
-- **Default machine:** `playground-raspberrypi4-64`.
+- **Default machine:** `playground-arm64` (QEMU).
+- **Other QEMU machines:** `playground-arm`, `playground-x86`.
+- **Raspberry Pi 4 machine:** `playground-raspberrypi4-64`.
   It targets Raspberry Pi 4 hardware, not QEMU.
-- **QEMU machines:** `playground-arm64`, `playground-arm`, `playground-x86`.
 - **Machine configs:** all are in `meta-playground-bsp/conf/machine/`.
-- **Default image:** `playground-raspberrypi4-64-image`.
-  It extends `playground-image` and only supports the default machine.
-- **QEMU image:** `playground-image` (extends `core-image-minimal`).
+- **Default image:** `playground-image` (extends `core-image-minimal`).
+  Use it for all QEMU machines.
+- **Raspberry Pi 4 image:** `playground-raspberrypi4-64-image`.
+  It extends `playground-image` and only supports the Raspberry Pi 4 machine.
 - **Emulation:** QEMU via `runqemu`, for the QEMU machines only.
 
 ## meta-playground Recipes & Metadata Reference
@@ -76,8 +78,7 @@ runs `bitbake`.
   cqfd init
   ```
 - **Select the build target:**
-  `build.conf` selects the Raspberry Pi 4 machine and image by default.
-  Before any QEMU arm64 build, set these values in `build.conf`:
+  `build.conf` selects the QEMU arm64 machine and image by default:
   ```bash
   MACHINE=playground-arm64
   IMAGE=playground-image
@@ -112,7 +113,7 @@ runs `bitbake`.
   # or: runqemu playground-x86 nographic slirp
   ```
 - **Build the Raspberry Pi 4 image:**
-  Check that `build.conf` has these default values, then run `cqfd run`:
+  Set these values in `build.conf`, then run `cqfd run`:
   ```bash
   MACHINE=playground-raspberrypi4-64
   IMAGE=playground-raspberrypi4-64-image
@@ -155,8 +156,8 @@ change:
    ```
 2. **Build the affected target** (or the full image for broad changes).
    First, select the machine and image in `build.conf`.
-   For Raspberry Pi 4, run `cqfd run` with the default values.
-   For QEMU, select a QEMU machine and `playground-image`, then run:
+   For Raspberry Pi 4, select its machine and image, then run `cqfd run`.
+   For QEMU arm64, keep the default values and run:
    ```bash
    cqfd run ./build.sh -- bitbake playground-image
    ```
