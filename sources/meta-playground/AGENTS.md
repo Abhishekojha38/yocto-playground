@@ -64,23 +64,28 @@ changing the platform.
   The default kernel provider in `meta-raspberrypi` is `linux-raspberrypi`.
   The config removes the rpidistro BCM43455 and BCM43456 Wi-Fi firmware.
   It recommends `linux-firmware-bcm43455` instead.
-- **`recipes-kernel/linux/linux-playground.inc`** — shared kernel logic:
-  `inherit kernel`, native build DEPENDS (xz, bc, openssl, util-linux, gmp,
-  libmpc, elfutils per ARCH), aarch64 toolchain tweaks. Put version-independent
-  kernel settings here.
-- **`recipes-kernel/linux/linux-playground_6.12.bb`** — mainline kernel `6.12.123`
-  from kernel.org `linux-6.12.y` (`SRCREV = "v${PV}"`). `require`s the `.inc`,
-  `PROVIDES += "virtual/kernel"`, sets `COMPATIBLE_MACHINE` per playground
-  machine, and selects the per-machine defconfig via `SRC_URI:append:<machine>`.
-  `do_configure:prepend` copies `${KBUILD_DEFCONFIG}` to `defconfig`;
-  `do_compile:append` builds `scripts_gdb` when `CONFIG_GDB_SCRIPTS=y`. To bump
-  the kernel, update `PV`/branch and adjust defconfigs.
+- **`recipes-kernel/linux/linux-playground.inc`**:
+  This file holds everything both kernel versions share.
+  It sets the kernel.org source, `SRCREV = "v${PV}"`, build dependencies,
+  aarch64 toolchain tweaks and `COMPATIBLE_MACHINE`.
+  It selects the defconfig per machine via `SRC_URI:append:<machine>`.
+  `do_configure:prepend` copies `${KBUILD_DEFCONFIG}` to `defconfig`.
+  `do_compile:append` builds `scripts_gdb` when `CONFIG_GDB_SCRIPTS=y`.
   It sets `S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"`.
   On Wrynose, `kernel.bbclass` sets `S` to `STAGING_KERNEL_DIR`.
   Without this line, nothing moves the git checkout there.
+- **`recipes-kernel/linux/linux-playground_6.18.bb`** and
+  **`linux-playground_6.12.bb`**:
+  These are the two LTS kernels, `6.18.71` (default) and `6.12.123`.
+  Each file only sets `PV` and `KERNEL_BRANCH`.
+  To move to a newer point release, update `PV`.
+  The QEMU machine configs select the version with
+  `PREFERRED_VERSION_linux-playground ?= "6.18.%"`.
+  Set it to `"6.12.%"` there to build the older kernel.
 - **`recipes-kernel/linux/linux-playground/defconfig-{arm,arm64,x86}`** —
-  per-machine kernel configs consumed by the recipe above. Edit these to
+  per-machine kernel configs, shared by both kernel versions. Edit these to
   enable/disable kernel options for a machine.
+  Check option changes against both versions.
 - **`recipes-kernel/minimal-pcie-nic/minimal-pcie-nic_1.0.bb`** — out-of-tree
   kernel module (`inherit module`, `LICENSE = "CLOSED"`). Builds from
   `minimal-pcie-nic/minimal_pcie_nic_drv.c` + `Makefile`. Auto-loaded via
