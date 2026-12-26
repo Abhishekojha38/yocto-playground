@@ -20,9 +20,8 @@ IMAGE_INSTALL:append = " \
     procps \
 "
 
-IMAGE_INSTALL:append:playground-arm64 = " \
-    ollama \
-"
+# Only when meta-ollama is in bblayers.conf (not yet wrynose compatible).
+IMAGE_INSTALL:append:playground-arm64 = "${@bb.utils.contains('BBFILE_COLLECTIONS', 'meta-ollama', ' ollama', '', d)}"
 
 # Network configuration
 IMAGE_INSTALL:append = " \

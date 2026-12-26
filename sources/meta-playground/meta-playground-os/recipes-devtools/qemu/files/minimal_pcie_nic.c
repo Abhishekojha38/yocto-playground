@@ -64,6 +64,7 @@
  *   osdep.h       — portability macros (must be first)
  *   pci.h         — PCI core API (config space helpers, DMA)
  *   pci_device.h  — PCIDevice type and PCIDeviceClass
+ *   msi.h / msix.h — MSI and MSI-X capability helpers
  *   qdev-properties.h — DEFINE_NIC_PROPERTIES macro
  *   module.h      — type_init() macro
  *   error.h       — Error ** propagation
@@ -74,10 +75,12 @@
 #include "qemu/osdep.h"
 #include "hw/pci/pci.h"
 #include "hw/pci/pci_device.h"
+#include "hw/pci/msi.h"
+#include "hw/pci/msix.h"
 #include "hw/qdev-properties.h"
 #include "qemu/module.h"
 #include "qapi/error.h"
-#include "exec/memory.h" /* MemoryRegion */
+#include "system/memory.h" /* MemoryRegion */
 #include "hw/irq.h"
 #include "net/net.h"
 
@@ -310,15 +313,14 @@ static void minimal_tx_kick(MinimalPCIeNICState *s)
  * minimal_can_receive — tell QEMU whether this device can accept an inbound
  * packet right now.
  *
- * Returns non-zero (true) only after the guest driver has programmed the RX
+ * Returns true only after the guest driver has programmed the RX
  * ring, preventing QEMU from dropping frames on the floor before the driver
  * is ready to receive.
  */
-static int minimal_can_receive(NetClientState *nc)
+static bool minimal_can_receive(NetClientState *nc)
 {
     MinimalPCIeNICState *s = qemu_get_nic_opaque(nc);
-    int ready = s->rx_ring_size > 0 && s->rx_ring_base != 0;
-    return ready;
+    return s->rx_ring_size > 0 && s->rx_ring_base != 0;
 }
 
 /*
@@ -533,7 +535,7 @@ static void minimal_mmio_write(void *opaque,
         s->rx_ring_size = data;
         /*
          * Ring is now ready. If QEMU paused reading from the tap backend
-         * because can_receive() returned 0 earlier, flush the queue to
+         * because can_receive() returned false earlier, flush the queue to
          * re-enable the tap read handler and deliver any buffered packets.
          */
         if (s->rx_ring_base && s->rx_ring_size) {
@@ -912,12 +914,11 @@ static void minimal_pcie_nic_uninit(PCIDevice *pdev)
  *   mac=<addr>    — override the MAC address
  *   bootindex=<n> — firmware boot order hint
  *
- * DEFINE_PROP_END_OF_LIST() terminates the array (required sentinel).
+ * QEMU 10+ sizes the array with ARRAY_SIZE(), so no end-of-list sentinel.
  */
 /* Device properties */
-static Property minimal_pcie_nic_properties[] = {
+static const Property minimal_pcie_nic_properties[] = {
     DEFINE_NIC_PROPERTIES(MinimalPCIeNICState, conf),
-    DEFINE_PROP_END_OF_LIST(),
 };
 
 /*
@@ -940,7 +941,7 @@ static Property minimal_pcie_nic_properties[] = {
  *   props       — command-line properties (netdev=, mac=, …)
  */
 /* Class initialization */
-static void minimal_pcie_nic_class_init(ObjectClass *klass, void *data)
+static void minimal_pcie_nic_class_init(ObjectClass *klass, const void *data)
 {
     PCIDeviceClass *k = PCI_DEVICE_CLASS(klass);
     DeviceClass *dc = DEVICE_CLASS(klass);

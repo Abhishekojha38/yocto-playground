@@ -12,7 +12,7 @@ inherit module
 # Specify the kernel build path
 KERNEL_MODULE_AUTOLOAD = "minimal_pcie_nic_drv"
 
-S = "${WORKDIR}/sources-unpack"
+S = "${UNPACKDIR}"
 
 # Debug flags:
 #   -DTRACE_PCIE_NIC  enables the [TRACE] netdev_info() calls in the driver

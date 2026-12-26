@@ -9,7 +9,7 @@ inherit kernel
 require recipes-kernel/linux/linux-playground.inc
 
 # Version info
-PV = "6.12.56"
+PV = "6.12.123"
 SRCREV = "v${PV}"
 
 # Source repository (example using kernel.org mainline)
@@ -20,7 +20,9 @@ SRC_URI:append:playground-arm = " file://defconfig-arm"
 SRC_URI:append:playground-arm64 = " file://defconfig-arm64"
 SRC_URI:append:playground-x86 = " file://defconfig-x86"
 
-S = "${WORKDIR}/git"
+# kernel.bbclass sets S to STAGING_KERNEL_DIR; point it at the git checkout
+# so do_symlink_kernsrc moves the tree there (kernel-yocto does this itself).
+S = "${UNPACKDIR}/${BB_GIT_DEFAULT_DESTSUFFIX}"
 
 # Compatible machines — ensure your MACHINE includes this pattern
 COMPATIBLE_MACHINE:playground-arm = "(playground-arm)"

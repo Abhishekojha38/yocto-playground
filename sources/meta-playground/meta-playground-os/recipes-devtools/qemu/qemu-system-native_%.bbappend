@@ -7,10 +7,10 @@ SRC_URI += "file://minimal_pcie_nic.c \
 do_configure:prepend() {
     # Install the up-to-date C source directly into the QEMU source tree
     # NOTE: must be 'prepend' so the file is present before meson scans ${S}
-    install -m 0644 ${WORKDIR}/sources-unpack/minimal_pcie_nic.c ${S}/hw/pci/minimal_pcie_nic.c
+    install -m 0644 ${UNPACKDIR}/minimal_pcie_nic.c ${S}/hw/pci/minimal_pcie_nic.c
 
     # Install the up-to-date meson.build directly into the QEMU source tree
-    install -m 0644 ${WORKDIR}/sources-unpack/meson.build ${S}/hw/pci/meson.build
+    install -m 0644 ${UNPACKDIR}/meson.build ${S}/hw/pci/meson.build
 
     # Kconfig: add config symbol for the new device (idempotent)
     if ! grep -q 'MINIMAL_PCIE_NIC' ${S}/hw/pci/Kconfig; then

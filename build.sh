@@ -54,7 +54,7 @@ fi
 # We need to be in the directory of the script for it to work correctly with sh
 # In dash (default /bin/sh on Debian/Ubuntu), . command does not accept arguments.
 # It uses the current positional parameters. So we must set them.
-cd "$SCRIPT_DIR/sources/poky"
+cd "$SCRIPT_DIR/sources/openembedded-core"
 set -- ../../build-"${MACHINE}"
 . ./oe-init-build-env
 
